@@ -1,8 +1,7 @@
 package org.example.pageableandsort.Services;
 
-import org.example.pageableandsort.Dtos.CourseResponse;
+import org.example.pageableandsort.Dtos.CourseResponseV2;
 import org.example.pageableandsort.Dtos.PageResponse;
-import org.example.pageableandsort.Models.Course;
 import org.example.pageableandsort.Models.CourseStatus;
 import org.example.pageableandsort.Repositories.CourseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,27 +17,20 @@ public class CourseService {
     @Autowired
     private CourseRepository courseRepository;
 
-    public PageResponse<CourseResponse> getPagedCoursesByStatus(int page, int size, String sortBy, Sort.Direction direction, CourseStatus status) {
-        // 1. Safety check cho page
+    public PageResponse<CourseResponseV2> getPagedCoursesProjection(int page, int size, String sortBy, Sort.Direction direction, CourseStatus status) {
         if (page < 0) {
             page = 0;
         }
 
-        // 2. Logic sắp xếp
         String sortField = (sortBy == null || sortBy.trim().isEmpty()) ? "id" : sortBy;
         Sort sort = Sort.by(direction, sortField);
-
-        // 3. Tạo đối tượng Pageable
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        // 4. Gọi hàm custom JPQL từ Repository thay vì findAll() mặc định
-        Page<Course> coursePage = courseRepository.findAllByStatus(status, pageable);
+        // Gọi hàm Projection: Trả về trực tiếp Page<CourseResponseV2> từ database
+        Page<CourseResponseV2> responsePage = courseRepository.findAllByStatusProjection(status, pageable);
 
-        // 5. Map danh sách sang DTO
-        Page<CourseResponse> responsePage = coursePage.map(this::convertToResponse);
-
-        // 6. Đóng gói kết quả vào PageResponse Wrapper giống bài trước
-        PageResponse<CourseResponse> finalResult = new PageResponse<>();
+        // Đóng gói metadata vào PageResponse Wrapper
+        PageResponse<CourseResponseV2> finalResult = new PageResponse<>();
         finalResult.setItems(responsePage.getContent());
         finalResult.setPage(responsePage.getNumber());
         finalResult.setSize(responsePage.getSize());
@@ -47,12 +39,5 @@ public class CourseService {
         finalResult.setLast(responsePage.isLast());
 
         return finalResult;
-    }
-
-    private CourseResponse convertToResponse(Course course) {
-        CourseResponse response = new CourseResponse();
-        response.setId(course.getId());
-        response.setTitle(course.getTitle());
-        return response;
     }
 }
