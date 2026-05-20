@@ -2,7 +2,8 @@ package org.example.pageableandsort.Controllers;
 
 import org.example.pageableandsort.Dtos.ApiResponse;
 import org.example.pageableandsort.Dtos.CourseResponse;
-import org.example.pageableandsort.Dtos.PageResponse; // Thêm import này
+import org.example.pageableandsort.Dtos.PageResponse;
+import org.example.pageableandsort.Models.CourseStatus; // Import enum status
 import org.example.pageableandsort.Services.CourseService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
@@ -20,14 +21,15 @@ public class CourseController {
     private CourseService courseService;
 
     @GetMapping
-    // Đổi kiểu dữ liệu bọc bên trong ApiResponse thành PageResponse<CourseResponse>
     public ResponseEntity<ApiResponse<PageResponse<CourseResponse>>> getCourses(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String sortBy,
-            @RequestParam(defaultValue = "DESC") Sort.Direction direction) {
+            @RequestParam(defaultValue = "DESC") Sort.Direction direction,
+            @RequestParam(defaultValue = "ACTIVE") CourseStatus status) { // Thêm bộ lọc status tại đây
 
-        PageResponse<CourseResponse> pagedData = courseService.getPagedCourses(page, size, sortBy, direction);
+        // Gọi hàm xử lý theo trạng thái ở tầng Service
+        PageResponse<CourseResponse> pagedData = courseService.getPagedCoursesByStatus(page, size, sortBy, direction, status);
 
         ApiResponse<PageResponse<CourseResponse>> response = new ApiResponse<>("Success", pagedData);
         return ResponseEntity.ok(response);
