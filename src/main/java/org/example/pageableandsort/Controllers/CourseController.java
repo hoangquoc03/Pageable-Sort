@@ -2,9 +2,9 @@ package org.example.pageableandsort.Controllers;
 
 import org.example.pageableandsort.Dtos.ApiResponse;
 import org.example.pageableandsort.Dtos.CourseResponse;
+import org.example.pageableandsort.Dtos.PageResponse; // Thêm import này
 import org.example.pageableandsort.Services.CourseService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page; // Đã sửa: Import đúng Page của Spring Data
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,15 +20,16 @@ public class CourseController {
     private CourseService courseService;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<Page<CourseResponse>>> getCourses(
+    // Đổi kiểu dữ liệu bọc bên trong ApiResponse thành PageResponse<CourseResponse>
+    public ResponseEntity<ApiResponse<PageResponse<CourseResponse>>> getCourses(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String sortBy,
             @RequestParam(defaultValue = "DESC") Sort.Direction direction) {
 
-        Page<CourseResponse> coursePage = courseService.getPagedCourses(page, size, sortBy, direction);
+        PageResponse<CourseResponse> pagedData = courseService.getPagedCourses(page, size, sortBy, direction);
 
-        ApiResponse<Page<CourseResponse>> response = new ApiResponse<>("Success", coursePage);
+        ApiResponse<PageResponse<CourseResponse>> response = new ApiResponse<>("Success", pagedData);
         return ResponseEntity.ok(response);
     }
 }

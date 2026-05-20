@@ -1,10 +1,11 @@
 package org.example.pageableandsort.Services;
 
 import org.example.pageableandsort.Dtos.CourseResponse;
+import org.example.pageableandsort.Dtos.PageResponse; // Import class mới của bạn
 import org.example.pageableandsort.Models.Course;
 import org.example.pageableandsort.Repositories.CourseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page; // Đã sửa: Import đúng Page của Spring Data
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -16,7 +17,8 @@ public class CourseService {
     @Autowired
     private CourseRepository courseRepository;
 
-    public Page<CourseResponse> getPagedCourses(int page, int size, String sortBy, Sort.Direction direction) {
+    // SỬA TẠI ĐÂY: Đổi Page thành PageResponse
+    public PageResponse<CourseResponse> getPagedCourses(int page, int size, String sortBy, Sort.Direction direction) {
         if (page < 0) {
             page = 0;
         }
@@ -28,7 +30,17 @@ public class CourseService {
 
         Page<Course> coursePage = courseRepository.findAll(pageable);
 
-        return coursePage.map(this::convertToResponse);
+        Page<CourseResponse> responsePage = coursePage.map(this::convertToResponse);
+
+        PageResponse<CourseResponse> finalResult = new PageResponse<>();
+        finalResult.setItems(responsePage.getContent());
+        finalResult.setPage(responsePage.getNumber());
+        finalResult.setSize(responsePage.getSize());
+        finalResult.setTotalItems(responsePage.getTotalElements());
+        finalResult.setTotalPages(responsePage.getTotalPages());
+        finalResult.setLast(responsePage.isLast());
+
+        return finalResult;
     }
 
     private CourseResponse convertToResponse(Course course) {
