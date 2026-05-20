@@ -31,4 +31,15 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
             @Param("status") CourseStatus status,
             Pageable pageable
     );
+    @Query(value = "SELECT new CourseResponseV2(c.id, c.title, c.status) " +
+            "FROM Course c " +
+            "WHERE (:status IS NULL OR c.status = :status) " +
+            "AND (:keyword IS NULL OR LOWER(c.title) LIKE LOWER(CONCAT('%', :keyword, '%')))",
+            countQuery = "SELECT COUNT(c) FROM Course c " +
+                    "WHERE (:status IS NULL OR c.status = :status) " +
+                    "AND (:keyword IS NULL OR LOWER(c.title) LIKE LOWER(CONCAT('%', :keyword, '%')))")
+    Page<CourseResponseV2> findAllByFiltersProjection(
+            @Param("status") CourseStatus status,
+            @Param("keyword") String keyword,
+            Pageable pageable);
 }

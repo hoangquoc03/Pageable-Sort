@@ -25,11 +25,12 @@ public class CourseController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String sortBy,
-            @RequestParam(defaultValue = "DESC") Sort.Direction direction,
-            @RequestParam(defaultValue = "ACTIVE") CourseStatus status) {
+            @RequestParam(required = false) Sort.Direction direction,
+            @RequestParam(required = false) CourseStatus status,
+            @RequestParam(required = false) String keyword) {
 
-        // Gọi phương thức Projection mới tối ưu hiệu năng
-        PageResponse<CourseResponseV2> pagedData = courseService.getPagedCoursesProjection(page, size, sortBy, direction, status);
+        PageResponse<CourseResponseV2> pagedData = courseService.getPagedCoursesUpgraded(
+                page, size, sortBy, direction, status, keyword);
 
         ApiResponse<PageResponse<CourseResponseV2>> response = new ApiResponse<>("Success", pagedData);
         return ResponseEntity.ok(response);

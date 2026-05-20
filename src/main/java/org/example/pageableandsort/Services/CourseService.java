@@ -17,19 +17,28 @@ public class CourseService {
     @Autowired
     private CourseRepository courseRepository;
 
-    public PageResponse<CourseResponseV2> getPagedCoursesProjection(int page, int size, String sortBy, Sort.Direction direction, CourseStatus status) {
+    public PageResponse<CourseResponseV2> getPagedCoursesUpgraded(
+            int page, int size, String sortBy, Sort.Direction direction, CourseStatus status, String keyword) {
+
         if (page < 0) {
             page = 0;
         }
 
-        String sortField = (sortBy == null || sortBy.trim().isEmpty()) ? "id" : sortBy;
-        Sort sort = Sort.by(direction, sortField);
+        Sort sort = Sort.unsorted();
+        if (direction != null) {
+            String sortField = (sortBy == null || sortBy.trim().isEmpty()) ? "id" : sortBy;
+            sort = Sort.by(direction, sortField);
+        }
+
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        // Gọi hàm Projection: Trả về trực tiếp Page<CourseResponseV2> từ database
-        Page<CourseResponseV2> responsePage = courseRepository.findAllByStatusProjection(status, pageable);
 
-        // Đóng gói metadata vào PageResponse Wrapper
+        String searchKeyword = (keyword == null || keyword.trim().isEmpty()) ? null : keyword.trim();
+
+
+        Page<CourseResponseV2> responsePage = courseRepository.findAllByFiltersProjection(status, searchKeyword, pageable);
+
+
         PageResponse<CourseResponseV2> finalResult = new PageResponse<>();
         finalResult.setItems(responsePage.getContent());
         finalResult.setPage(responsePage.getNumber());
